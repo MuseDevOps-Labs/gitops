@@ -2,7 +2,7 @@ replicaCount: 1
 fullnameOverride: supplier-service
 image:
   repository: 426197263065.dkr.ecr.eu-north-1.amazonaws.com/supplier-service
-  tag: sha-9791f17
+  tag: sha-128e760
   pullPolicy: Always
 service:
   type: ClusterIP
