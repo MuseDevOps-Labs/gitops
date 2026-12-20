@@ -2,7 +2,7 @@ replicaCount: 1
 fullnameOverride: inventory-service
 image:
   repository: 426197263065.dkr.ecr.eu-north-1.amazonaws.com/inventory-service
-  tag: sha-9791f17
+  tag: sha-f6bfdd8
   pullPolicy: Always
 service:
   type: ClusterIP
