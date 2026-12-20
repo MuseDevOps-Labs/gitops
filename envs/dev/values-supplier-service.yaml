@@ -1,19 +1,27 @@
 replicaCount: 1
+
 fullnameOverride: supplier-service
+
+imagePullSecrets:
+  - name: ecr-registry
+
 image:
   repository: 426197263065.dkr.ecr.eu-north-1.amazonaws.com/supplier-service
   tag: sha-f6bfdd8
   pullPolicy: Always
+
 service:
   type: ClusterIP
   port: 8084
   targetPort: 8084
+
 ingress:
   enabled: false
   className: alb
   host: dev.pharma.internal
   path: /suppliers
   pathType: Prefix
+
 resources:
   requests:
     cpu: 100m
@@ -21,41 +29,41 @@ resources:
   limits:
     cpu: 500m
     memory: 512Mi
+
 autoscaling:
   enabled: false
   minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 70
+
 livenessProbe:
   path: /actuator/health
   port: 8084
-  initialDelaySeconds: 90
+  initialDelaySeconds: 30
   periodSeconds: 15
   timeoutSeconds: 5
   failureThreshold: 3
   successThreshold: 1
+
 readinessProbe:
   path: /actuator/health/readiness
   port: 8084
-  initialDelaySeconds: 45
+  initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
   successThreshold: 1
+
 configmap:
   SPRING_PROFILES_ACTIVE: dev
   LOG_LEVEL: DEBUG
   SERVER_PORT: "8084"
   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
+
 envFrom:
   - secretRef:
       name: db-credentials
-volumeMounts:
-  - name: tmp
-    mountPath: /tmp
-volumes:
-  - name: tmp
-    emptyDir: {}
+
 serviceAccount:
   create: true
   annotations: {}
