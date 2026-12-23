@@ -2,7 +2,7 @@ replicaCount: 1
 fullnameOverride: manufacturing-service
 image:
   repository: 426197263065.dkr.ecr.eu-north-1.amazonaws.com/manufacturing-service
-  tag: sha-f6bfdd8
+  tag: sha-b5905ff
   pullPolicy: Always
 service:
   type: ClusterIP
