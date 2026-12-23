@@ -56,3 +56,11 @@ serviceAccount:
   create: true
   annotations: {}
   name: supplier-service
+
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+
+volumes:
+  - name: tmp
+    emptyDir: {}
