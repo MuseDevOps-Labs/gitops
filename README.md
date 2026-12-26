@@ -4,7 +4,11 @@
 
 \<div align="center">
 
-![ZenPharma GitOps Architecture]\(./images/gitops_architecture.png)
+<div align="center">
+
+<img src="./images/gitops_architecture.png" alt="ZenPharma GitOps Architecture" width="900">
+
+</div>
 
 \</div>
 
