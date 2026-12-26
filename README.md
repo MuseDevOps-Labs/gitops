@@ -4,13 +4,9 @@
 
 \<div align="center">
 
-<div align="center">
-
 <img src="./images/gitops_architecture.png" alt="ZenPharma GitOps Architecture" width="900">
 
 </div>
-
-\</div>
 
 \<p align="center">
 &#x20; \<img src="[https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white](https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white)" alt="Argo CD">
