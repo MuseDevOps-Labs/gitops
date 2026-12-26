@@ -1,319 +1,467 @@
-# 🚀 ZenPharma — GitOps & Kubernetes Deployment
+# 🚀 ZenPharma Backend
 
-![ZenPharma GitOps Architecture](images/gitops_architecture.png)
+**Cloud-Native Pharmaceutical Management Platform | Microservices | Secure CI/CD | AWS**
 
-**Declarative Kubernetes Deployments | Argo CD | Helm | AWS EKS**
+<div align="center">
 
-[![GitOps](https://img.shields.io/badge/GitOps-Argo%20CD-orange?logo=argo)](https://argo-cd.readthedocs.io/)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-EKS-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
-[![Helm](https://img.shields.io/badge/Helm-3-0F1689?logo=helm)](https://helm.sh/)
-[![AWS](https://img.shields.io/badge/AWS-EKS%20%7C%20ECR-FF9900?logo=amazonaws&logoColor=white)](https://aws.amazon.com/)
-[![YAML](https://img.shields.io/badge/Configuration-YAML-CB171E?logo=yaml)](https://yaml.org/)
+![ZenPharma Backend Architecture](./images/backend_architecture.png)
+
+</div>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Kubernetes-AWS%20EKS-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white" alt="Argo CD">
+</p>
 
 ---
 
 ## 📌 Overview
 
-This repository contains the **GitOps deployment configuration for ZenPharma**, a Medicine Manufacturing Management System built using a microservices architecture.
+ZenPharma is a cloud-native **Medicine Manufacturing Management System** designed around independently deployable backend microservices.
 
-It serves as the single source of truth for the desired Kubernetes application state, allowing Argo CD to continuously monitor Git, detect configuration changes, and reconcile applications running on Amazon Elastic Kubernetes Service (Amazon EKS).
+This repository contains eight backend services responsible for authentication, medicine catalogue management, inventory, supplier operations, manufacturing, quality control, and notifications.
 
-Instead of manually deploying applications using `kubectl`, the platform uses declarative configuration, reusable Helm charts, and Argo CD continuous delivery.
+The platform demonstrates how modern backend applications can be developed, containerized, tested, secured, and delivered through automated CI/CD pipelines and Kubernetes GitOps practices.
 
-The repository manages:
+The backend is designed to integrate with a React frontend, PostgreSQL databases, Amazon Web Services, and an Argo CD-managed Kubernetes environment.
 
-- Kubernetes application deployment configurations.
-- Shared and reusable Helm charts.
-- Environment-specific application values.
-- Argo CD Applications and AppProjects.
-- Kubernetes namespaces and supporting manifests.
-- Database initialization scripts.
+## 🏗️ Backend Architecture
 
-## 🏗️ GitOps Architecture
-
-The deployment architecture connects application CI pipelines, Amazon ECR, GitHub, Argo CD, Helm, and Amazon EKS.
+The application follows a microservices architecture in which each service has a dedicated business responsibility and communicates through the API Gateway.
 
 ```mermaid
 flowchart TB
-    A["Application Repositories<br/>Frontend & Backend"]
-    B["GitHub Actions<br/>CI/CD Pipelines"]
-    C["Docker Images"]
-    D["Amazon ECR<br/>Container Registry"]
-    E["GitOps Repository<br/>Desired Kubernetes State"]
-    F["Argo CD<br/>Continuous Reconciliation"]
-    G["Shared Helm Chart<br/>Templates + Values"]
-    H["Amazon EKS<br/>Kubernetes Cluster"]
+    Client["Web Client / API Consumer"]
 
-    subgraph K["Kubernetes Environments"]
-        I["DEV Namespace"]
-        J["QA Namespace"]
-        L["PROD Namespace"]
+    Gateway["API Gateway<br/>Spring Cloud Gateway :8080"]
+
+    subgraph Services["ZenPharma Backend Microservices"]
+        Auth["Auth Service<br/>:8081"]
+        Catalog["Drug Catalog Service<br/>:8082"]
+        Inventory["Inventory Service<br/>:8083"]
+        Supplier["Supplier Service<br/>:8084"]
+        Manufacturing["Manufacturing Service<br/>:8085"]
+        QC["Quality Control Service<br/>:8086"]
+        Notification["Notification Service<br/>Node.js :3000"]
     end
 
-    M["ZenPharma Applications<br/>9 Microservices"]
+    Auth --> PostgreSQL[("PostgreSQL")]
+    Catalog --> PostgreSQL
+    Inventory --> PostgreSQL
+    Supplier --> PostgreSQL
+    Manufacturing --> PostgreSQL
 
-    A --> B
-    B --> C
-    C --> D
-    B -. "Image tag update / promotion" .-> E
-    E --> F
-    F --> G
-    G --> H
-    H --> I
-    H --> J
-    H --> L
-    I --> M
+    QC --> H2[("H2 Database")]
+
+    Client --> Gateway
+
+    Gateway --> Auth
+    Gateway --> Catalog
+    Gateway --> Inventory
+    Gateway --> Supplier
+    Gateway --> Manufacturing
+    Gateway --> QC
+    Gateway --> Notification
 ```
 
-### Deployment Workflow
+### Architecture principles
 
-1. Developers push application changes to the frontend or backend repositories.
-2. GitHub Actions executes CI/CD workflows, including build and security checks.
-3. Docker images are built and published to Amazon ECR.
-4. The corresponding GitOps Helm values reference the intended image tag.
-5. Argo CD monitors the GitOps repository for configuration changes.
-6. Argo CD renders the shared Helm chart using environment-specific values.
-7. Argo CD reconciles the desired configuration with the actual Kubernetes state.
-8. Kubernetes performs rolling updates and maintains the desired application state.
+- **Independent services:** Business capabilities are separated into dedicated services.
+- **API Gateway:** Provides a centralized entry point for backend API requests.
+- **Database integration:** PostgreSQL supports the main business services.
+- **Service isolation:** Each microservice can be built, tested, and containerized independently.
+- **Scalable deployment:** Services are designed for Kubernetes-based deployment.
+- **Automated delivery:** GitHub Actions, Amazon ECR, Argo CD, and Helm support the delivery process.
 
-**Git is the source of truth.** Every deployment configuration change can be reviewed, tracked and audited through Git history.
+## 🧩 Microservices
 
----
+The backend consists of eight services.
+
+| Service                 | Responsibility                      | Port | Data Store |
+| ----------------------- | ----------------------------------- | ---: | ---------- |
+| `api-gateway`           | Centralized API routing             | 8080 | None       |
+| `auth-service`          | Authentication and user management  | 8081 | PostgreSQL |
+| `drug-catalog-service`  | Medicine catalogue and search       | 8082 | PostgreSQL |
+| `inventory-service`     | Inventory and batch tracking        | 8083 | PostgreSQL |
+| `supplier-service`      | Suppliers and purchase orders       | 8084 | PostgreSQL |
+| `manufacturing-service` | Production and manufacturing orders | 8085 | PostgreSQL |
+| `qc-service`            | Quality-control inspections         | 8086 | H2         |
+| `notification-service`  | Email and SMS notifications         | 3000 | None       |
+
+Each service has its own source code, configuration, build process, and container image.
 
 ## 🛠️ Technology Stack
 
-| Technology                   | Purpose                                     |
-| ---------------------------- | ------------------------------------------- |
-| AWS EKS                      | Managed Kubernetes platform                 |
-| Amazon ECR                   | Container image registry                    |
-| Argo CD                      | GitOps continuous delivery                  |
-| Helm 3                       | Kubernetes package management               |
-| Kubernetes                   | Container orchestration                     |
-| GitHub                       | Source control and configuration management |
-| GitHub Actions               | CI/CD automation                            |
-| YAML                         | Declarative configuration                   |
-| PostgreSQL                   | Application database                        |
-| AWS Load Balancer Controller | Application Load Balancer integration       |
-| External Secrets Operator    | AWS Secrets Manager integration             |
-
----
-
-## 🧩 Managed Applications
-
-The platform is designed around nine independent microservices.
-
-| Application             | Description                      |
-| ----------------------- | -------------------------------- |
-| `pharma-ui`             | Frontend application             |
-| `api-gateway`           | Central API entry point          |
-| `auth-service`          | Authentication and authorization |
-| `drug-catalog-service`  | Medicine catalog management      |
-| `inventory-service`     | Inventory management             |
-| `manufacturing-service` | Manufacturing operations         |
-| `notification-service`  | Notification processing          |
-| `qc-service`            | Quality control                  |
-| `supplier-service`      | Supplier management              |
-
-Each application has its own Helm values configuration, allowing independent image versions, resources, environment variables, health checks and deployment settings.
+| Category                  | Technology             |
+| ------------------------- | ---------------------- |
+| Backend language          | Java 17                |
+| Backend framework         | Spring Boot            |
+| API Gateway               | Spring Cloud Gateway   |
+| Notification service      | Node.js 22             |
+| Build automation          | Apache Maven           |
+| Database                  | PostgreSQL             |
+| Testing database          | H2                     |
+| Containerization          | Docker                 |
+| Container registry        | Amazon ECR             |
+| Orchestration             | Kubernetes             |
+| Cloud platform            | AWS                    |
+| Kubernetes platform       | Amazon EKS             |
+| Infrastructure as Code    | Terraform              |
+| CI/CD                     | GitHub Actions         |
+| Continuous delivery       | Argo CD                |
+| Kubernetes packaging      | Helm                   |
+| Image scanning            | Trivy                  |
+| Dependency analysis       | OWASP Dependency-Check |
+| Code quality              | SonarCloud             |
+| Container signing         | Cosign                 |
+| Authentication for AWS CI | GitHub OIDC            |
 
 ## 📂 Repository Structure
 
 ```text
-gitops/
+backend/
 │
-├── argocd/
-│   ├── apps/
-│   │   ├── dev/
-│   │   │   ├── pharma-ui-app.yaml
-│   │   │   ├── api-gateway-app.yaml
-│   │   │   ├── auth-service-app.yaml
-│   │   │   ├── catalog-service-app.yaml
-│   │   │   ├── inventory-service-app.yaml
-│   │   │   ├── manufacturing-service-app.yaml
-│   │   │   ├── notification-service-app.yaml
-│   │   │   ├── qc-service-app.yaml
-│   │   │   └── supplier-service-app.yaml
-│   │   │
-│   │   ├── qa/
-│   │   │   └── pharma-ui-app.yaml
-│   │   │
-│   │   └── prod/
-│   │
-│   ├── install/
-│   │   ├── argocd-namespace.yaml
-│   │   └── argocd-ingress.yaml
-│   │
-│   └── projects/
-│       └── pharma-project.yaml
+├── .github/
+│   └── workflows/
+│       ├── _java-build.yml
+│       └── service-specific-workflows/
 │
-├── db-init/
-│   └── 01-schemas.sql
+├── api-gateway/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── envs/
-│   ├── dev/
-│   │   ├── values-pharma-ui.yaml
-│   │   ├── values-api-gateway.yaml
-│   │   ├── values-auth-service.yaml
-│   │   ├── values-catalog-service.yaml
-│   │   ├── values-inventory-service.yaml
-│   │   ├── values-manufacturing-service.yaml
-│   │   ├── values-notification-service.yaml
-│   │   ├── values-qc-service.yaml
-│   │   └── values-supplier-service.yaml
-│   │
-│   ├── qa/
-│   │   └── values-pharma-ui.yaml
-│   │
-│   └── prod/
+├── auth-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── helm-charts/
-│   ├── Chart.yaml
-│   ├── values.yaml
-│   │
-│   └── templates/
-│       ├── _helpers.tpl
-│       ├── deployment.yaml
-│       ├── service.yaml
-│       ├── ingress.yaml
-│       ├── configmap.yaml
-│       ├── hpa.yaml
-│       └── serviceaccount.yaml
+├── drug-catalog-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── k8s/
-│   ├── namespaces.yaml
-│   └── raw-manifests/
-│       └── dev/
+├── inventory-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
+│
+├── supplier-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
+│
+├── manufacturing-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
+│
+├── qc-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
+│
+├── notification-service/
+│   ├── src/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── images/
+│   └── backend_architecture.png
 │
 └── README.md
 ```
 
-_The tree illustrates the intended organization and documented application configuration; optional or historical raw manifests are not necessarily part of the active Argo CD deployment path._
+_The structure above is a simplified overview. Individual service directories may contain additional configuration, test, and resource files._
 
-## ⚙️ Shared Helm Chart
+## 🔄 CI/CD Pipeline
 
-ZenPharma uses one reusable Helm chart to deploy multiple applications consistently.
+GitHub Actions automates the validation and container delivery process.
 
-**Chart:** `pharma-service`
+```mermaid
+flowchart TB
+    A["Developer Push / Pull Request"]
+    B["GitHub Actions"]
+    C["Build & Unit Tests"]
+    D["Code Quality Analysis"]
+    E["Dependency Security Scan"]
+    F["Container Vulnerability Scan"]
+    G["Docker Image Build"]
+    H["Cosign Image Signing"]
+    I["Amazon ECR"]
+    J["GitOps Repository"]
+    K["Argo CD"]
+    L["Amazon EKS"]
 
-Instead of maintaining separate Kubernetes Deployment and Service templates for every microservice, applications share the same templates and customize their configuration through individual values files.
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+```
 
-### Helm Templates
+### Pipeline stages
 
-| Template              | Responsibility                            |
-| --------------------- | ----------------------------------------- |
-| `_helpers.tpl`        | Resource names and standard labels        |
-| `deployment.yaml`     | Kubernetes application deployments        |
-| `service.yaml`        | Internal application networking           |
-| `ingress.yaml`        | External HTTP/HTTPS routing               |
-| `configmap.yaml`      | Non-sensitive configuration               |
-| `hpa.yaml`            | Horizontal Pod Autoscaling                |
-| `serviceaccount.yaml` | Kubernetes identities and IAM integration |
+| Stage               | Tool                   | Purpose                          |
+| ------------------- | ---------------------- | -------------------------------- |
+| Build               | Maven                  | Compile Java applications        |
+| Testing             | JUnit / Maven          | Execute automated tests          |
+| Code quality        | SonarCloud             | Analyze code quality             |
+| Dependency scanning | OWASP Dependency-Check | Identify vulnerable dependencies |
+| Container scanning  | Trivy                  | Detect image vulnerabilities     |
+| Image publishing    | Amazon ECR             | Store container images           |
+| Image signing       | Cosign                 | Sign container images            |
+| Deployment          | Argo CD                | Reconcile Kubernetes workloads   |
 
-### Configuration Management
+The CI pipeline is designed to build and validate services before publishing container images.
 
-Each service has its own values file.
+Image tag updates and environment promotion are managed through the GitOps configuration and its associated workflows.
+
+## 🐳 Docker Containerization
+
+Each backend microservice has its own Dockerfile and can be packaged independently.
 
 Example:
 
-`envs/dev/values-api-gateway.yaml`
-
-```yaml
-replicaCount: 1
-
-fullnameOverride: api-gateway
-
-image:
-  repository: <AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/api-gateway
-  tag: <IMAGE_TAG>
-  pullPolicy: Always
-
-service:
-  type: ClusterIP
-  port: 8080
-  targetPort: 8080
-
-ingress:
-  enabled: true
-  className: alb
-  path: /api
-
-autoscaling:
-  enabled: false
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    cpu: 500m
-    memory: 512Mi
+```bash
+docker build -t pharma-auth-service:local ./auth-service
 ```
 
-The values file controls the application configuration without requiring modifications to the shared Helm templates.
-
-## 🔄 Argo CD Continuous Reconciliation
-
-Argo CD continuously compares the desired application state in Git with the actual state inside Kubernetes.
-
-### Automated Synchronization
-
-The application configurations support:
-
-- **Automated Sync:** Applies changes detected in Git.
-- **Self-Healing:** Reconciles manual changes made directly to Kubernetes.
-- **Pruning:** Removes resources that are no longer defined in Git.
-- **Namespace Management:** Supports automatic namespace creation.
-- **Retry Policy:** Retries unsuccessful synchronization operations.
-- **Revision History:** Maintains deployment history for auditing and rollback.
-
-### GitOps Deployment Example
-
-Update an application's image tag:
-
-```yaml
-image:
-  repository: <AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/pharma-ui
-  tag: sha-<GIT_COMMIT_SHA>
-  pullPolicy: Always
-```
-
-Commit and push the change:
+Run the container:
 
 ```bash
-git add envs/dev/values-pharma-ui.yaml
-
-git commit -m "deploy: update pharma-ui image"
-
-git push origin main
+docker run --rm -p 8081:8081 pharma-auth-service:local
 ```
 
-Argo CD detects the Git change and reconciles the application.
+For PostgreSQL-dependent services, configure the required database connection settings before starting the application.
 
-No manual image deployment is required.
+## ☁️ AWS & Kubernetes Deployment
 
-## 🌍 Environment Strategy
+The backend is designed for deployment on Amazon EKS.
 
-The repository is organized to support three environments.
+The deployment ecosystem includes:
 
-| Environment | Purpose                     | Configuration status                                       |
-| ----------- | --------------------------- | ---------------------------------------------------------- |
-| DEV         | Development and integration | Nine application configurations                            |
-| QA          | Testing and validation      | Pharma-UI configuration established; expansion in progress |
-| PROD        | Production deployment       | Reserved for future configuration                          |
+- **Amazon ECR:** Stores service container images.
+- **Amazon EKS:** Runs the Kubernetes workloads.
+- **AWS IAM:** Provides permissions for cloud resources and CI workflows.
+- **GitHub OIDC:** Enables GitHub Actions to assume an authorized AWS IAM role.
+- **Argo CD:** Monitors GitOps configuration and reconciles deployments.
+- **Helm:** Provides reusable Kubernetes deployment templates.
+- **AWS Load Balancer Controller:** Supports application ingress through AWS load balancing.
 
-Each environment has separate Helm values and Argo CD Application definitions.
+### GitOps delivery
 
-This structure supports controlled application promotion between environments.
+The backend and GitOps repositories have separate responsibilities:
 
-Production promotion should use reviewed Git changes and an explicitly controlled deployment process.
+1. Backend changes are built and validated through GitHub Actions.
+2. Container images are published to Amazon ECR when the relevant workflow permits publishing.
+3. The GitOps configuration references the intended image version.
+4. Argo CD detects changes in the GitOps repository.
+5. Helm renders the Kubernetes resources.
+6. Argo CD reconciles the desired application state on Amazon EKS.
 
-## 🔐 Security and Reliability
+**GitOps repository:** [MuseDevOps-Labs/gitops](https://github.com/MuseDevOps-Labs/gitops)
 
-Security is integrated into the Kubernetes deployment configuration.
+A successful CI workflow does not by itself guarantee that the application is running in AWS. Infrastructure, credentials, cluster dependencies, and deployment health must also be verified.
 
-### Container Security
+## 💻 Local Development
 
-The shared Helm chart supports:
+### Prerequisites
 
-- Non-root container execution.
-- Read-only root filesystems
+Install the following tools:
+
+- Java 17
+- Apache Maven 3.9+
+- Docker Desktop
+- PostgreSQL for services that require it
+- Node.js 22 and npm for the notification service
+- Git
+
+### Clone the repository
+
+```bash
+git clone https://github.com/MuseDevOps-Labs/backend.git
+
+cd backend
+```
+
+### Build and test a Java service
+
+Example: Authentication service.
+
+```bash
+cd auth-service
+
+mvn clean verify
+```
+
+The Maven verification lifecycle compiles the service and executes its configured tests.
+
+### Run PostgreSQL locally
+
+For local development, start a disposable PostgreSQL container:
+
+```bash
+docker run -d \
+  --name pharma-db \
+  -e POSTGRES_DB=pharma \
+  -e POSTGRES_USER=pharma \
+  -e POSTGRES_PASSWORD=local-only-password \
+  -p 5432:5432 \
+  postgres:15-alpine
+```
+
+### Configure environment variables
+
+Example local configuration:
+
+```bash
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/pharma
+export SPRING_DATASOURCE_USERNAME=pharma
+export SPRING_DATASOURCE_PASSWORD=local-only-password
+export DB_PASSWORD=local-only-password
+export JWT_SECRET=replace-with-a-local-development-secret
+```
+
+Use the variables required by the individual service and its application configuration.
+
+Never commit real credentials, tokens, private keys, or production secrets.
+
+### Run a Java service
+
+From the service directory:
+
+```bash
+mvn spring-boot:run
+```
+
+### Run the notification service
+
+```bash
+cd notification-service
+
+npm ci
+
+npm test
+
+npm start
+```
+
+## 🧪 Testing & Code Quality
+
+Testing and quality checks are important parts of the development lifecycle.
+
+The backend uses:
+
+- Maven-based Java builds.
+- Automated Java unit and integration tests.
+- Jest tests for the Node.js notification service.
+- SonarCloud code quality analysis.
+- OWASP Dependency-Check for dependency vulnerabilities.
+- Trivy for container image security scanning.
+
+Run Java verification:
+
+```bash
+mvn clean verify
+```
+
+Run notification service tests:
+
+```bash
+cd notification-service
+
+npm test
+```
+
+Test coverage for individual services can be reviewed through their respective test reports and CI workflow results.
+
+## 🔐 Security
+
+Security is integrated into the application build and delivery process.
+
+### Security controls
+
+- GitHub Actions authentication to AWS using OIDC.
+- IAM-based access to AWS resources.
+- Dependency vulnerability analysis.
+- Container vulnerability scanning with Trivy.
+- Container image signing with Cosign.
+- Secret values supplied through environment-specific configuration.
+- Separation of application configuration and sensitive credentials.
+
+### Security best practices
+
+- Never commit AWS access keys or secret credentials.
+- Do not store production database passwords in source code.
+- Use least-privilege IAM policies.
+- Review container vulnerability reports.
+- Protect deployment branches and credentials.
+- Use secure secret-management mechanisms for Kubernetes workloads.
+
+## 🌿 Branching Strategy
+
+The repository uses a branch-based development and release workflow.
+
+| Branch       | Purpose                          |
+| ------------ | -------------------------------- |
+| `feat-*`     | Feature development              |
+| `fix-*`      | Bug fixes                        |
+| `chore-*`    | Maintenance                      |
+| `develop`    | Development and integration      |
+| `release/**` | Release preparation and hotfixes |
+| `main`       | Stable production branch         |
+
+Pull requests provide a review point before changes are merged into shared branches.
+
+## 🔗 ZenPharma Project Ecosystem
+
+ZenPharma is organized across separate repositories.
+
+| Repository                                                     | Responsibility                                    |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| [Frontend](https://github.com/MuseDevOps-Labs/frontend)        | React application and Nginx                       |
+| [Backend](https://github.com/MuseDevOps-Labs/backend)          | Eight backend microservices                       |
+| [Infrastructure](https://github.com/MuseDevOps-Labs/zen-infra) | Terraform and AWS infrastructure                  |
+| [GitOps](https://github.com/MuseDevOps-Labs/gitops)            | Helm charts, Argo CD and Kubernetes configuration |
+
+## 🎯 Project Objectives
+
+This project demonstrates practical engineering experience with:
+
+- Microservices architecture and service separation.
+- Java and Spring Boot backend development.
+- Node.js application development.
+- API Gateway and service routing.
+- PostgreSQL database integration.
+- Docker containerization.
+- Automated testing and code quality.
+- DevSecOps and container security.
+- CI/CD with GitHub Actions.
+- AWS IAM and OIDC authentication.
+- Amazon ECR and Amazon EKS.
+- Kubernetes and Helm.
+- GitOps continuous delivery with Argo CD.
+- Infrastructure automation with Terraform.
+
+---
+
+<div align="center">
+
+### ZenPharma
+
+**Building a healthier tomorrow with cloud-native engineering.**
+
+Java · Spring Boot · Node.js · PostgreSQL · Docker · Kubernetes · AWS · Terraform · GitOps
+
+</div>
