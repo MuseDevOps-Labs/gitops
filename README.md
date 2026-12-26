@@ -4,41 +4,37 @@
 
 \<div align="center">
 
-<img src="./images/gitops_architecture.png" alt="ZenPharma GitOps Architecture" width="900">
+&#x20; \<img src="[https://raw.githubusercontent.com/MuseDevOps-Labs/gitops/main/images/gitops_architecture.png](https://raw.githubusercontent.com/MuseDevOps-Labs/gitops/main/images/gitops_architecture.png)" alt="ZenPharma GitOps Architecture" width="100%">
 
-</div>
+&#x20; \<p> \<img src="[https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white](https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white)" alt="Argo CD"> \<img src="[https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white](https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white)" alt="Kubernetes"> \<img src="[https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white](https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white)" alt="Helm"> \<img src="[https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white](https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white)" alt="AWS"> \<img src="[https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)" alt="GitHub Actions"> \<img src="[https://img.shields.io/badge/Registry-Amazon%20ECR-orange](https://img.shields.io/badge/Registry-Amazon%20ECR-orange)" alt="Amazon ECR"> \</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white](https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white)" alt="Argo CD">
-&#x20; \<img src="[https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white](https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white)" alt="Kubernetes">
-&#x20; \<img src="[https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white](https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white)" alt="Helm">
-&#x20; \<img src="[https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white](https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white)" alt="AWS">
-&#x20; \<img src="[https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)" alt="GitHub Actions">
-&#x20; \<img src="[https://img.shields.io/badge/Registry-Amazon%20ECR-orange](https://img.shields.io/badge/Registry-Amazon%20ECR-orange)" alt="Amazon ECR">
-\</p>
+\</div>
 
 ---
 
 ## 📌 Overview
 
-The ZenPharma GitOps repository manages Kubernetes application deployments using **GitOps principles**, **Argo CD**, and **Helm**.
+ZenPharma GitOps is the Kubernetes deployment and continuous delivery repository for the ZenPharma cloud-native platform.
 
-It defines the desired state of the ZenPharma platform and provides the Kubernetes deployment configuration for its application services.
+It uses **GitOps principles**, **Argo CD**, and **Helm** to manage application deployments on Amazon Elastic Kubernetes Service (Amazon EKS).
 
-Instead of manually applying deployment changes to a Kubernetes cluster, configuration changes are committed to Git. Argo CD monitors the repository and reconciles the cluster with the declared desired state.
+The repository defines the desired state of the platform. Deployment configuration is version-controlled in Git, and Argo CD monitors the repository to reconcile the Kubernetes cluster with the declared configuration.
 
-This repository is responsible for:
+### Repository responsibilities
 
 - Argo CD application definitions.
 - Reusable Helm charts.
 - Environment-specific deployment values.
 - Kubernetes application configuration.
-- Image version references.
-- Git-based deployment management.
+- Container image references.
+- Declarative deployment management.
+- Git-based deployment history and traceability.
+
+---
 
 ## 🏗️ GitOps Architecture
 
-The deployment workflow connects the application repositories, container registry, GitOps configuration, Argo CD, and Amazon EKS.
+The architecture connects application development, CI/CD automation, the container registry, GitOps configuration, and Kubernetes deployment.
 
 ```mermaid
 flowchart TB
@@ -55,8 +51,7 @@ flowchart TB
     Argo["Argo CD"]
     Helm["Helm Charts"]
 
-    EKS["Amazon EKS Cluster"]
-
+    EKS["Amazon EKS"]
     Apps["ZenPharma Applications"]
 
     Developer --> Backend
@@ -73,38 +68,44 @@ flowchart TB
     Helm --> EKS
     EKS --> Apps
 
-    ECR -. Image Pull .-> EKS
+    ECR -.->|"Image Pull"| EKS
 ```
 
 ### GitOps principles
 
-- **Git as the source of truth:** Deployment configuration is version-controlled.
-- **Declarative configuration:** Kubernetes resources describe the desired application state.
-- **Automated reconciliation:** Argo CD continuously compares the Git state with the cluster.
-- **Reusable deployments:** Helm charts reduce duplicated Kubernetes configuration.
-- **Environment separation:** Dev and QA configurations are maintained separately.
-- **Traceability:** Git commits provide a history of deployment configuration changes.
+| Principle                  | Description                                                       |
+| -------------------------- | ----------------------------------------------------------------- |
+| Git as the source of truth | Deployment configuration is stored and version-controlled in Git. |
+| Declarative configuration  | Kubernetes resources describe the desired application state.      |
+| Automated reconciliation   | Argo CD compares Git configuration with the cluster state.        |
+| Reusable deployments       | Helm charts reduce duplicated Kubernetes configuration.           |
+| Environment separation     | Development and QA configurations are maintained separately.      |
+| Traceability               | Git commits provide a history of deployment changes.              |
+
+---
 
 ## 🛠️ Technology Stack
 
-| Category                  | Technology                               |
-| ------------------------- | ---------------------------------------- |
-| Cloud platform            | Amazon Web Services                      |
-| Kubernetes                | Amazon EKS                               |
-| GitOps controller         | Argo CD                                  |
-| Kubernetes packaging      | Helm                                     |
-| Container registry        | Amazon ECR                               |
-| CI/CD integration         | GitHub Actions                           |
-| Infrastructure as Code    | Terraform                                |
-| Container runtime         | Docker                                   |
-| Application configuration | YAML                                     |
-| Version control           | Git and GitHub                           |
-| Ingress                   | AWS Load Balancer Controller             |
-| Secrets integration       | AWS Secrets Manager / Kubernetes Secrets |
+| Category               | Technology                               |
+| ---------------------- | ---------------------------------------- |
+| Cloud platform         | Amazon Web Services                      |
+| Kubernetes             | Amazon EKS                               |
+| GitOps controller      | Argo CD                                  |
+| Kubernetes packaging   | Helm                                     |
+| Container registry     | Amazon ECR                               |
+| CI/CD integration      | GitHub Actions                           |
+| Infrastructure as Code | Terraform                                |
+| Containerization       | Docker                                   |
+| Configuration          | YAML                                     |
+| Version control        | Git and GitHub                           |
+| Ingress                | AWS Load Balancer Controller             |
+| Secrets management     | AWS Secrets Manager / Kubernetes Secrets |
+
+---
 
 ## 📂 Repository Structure
 
-The repository is organized around Argo CD applications, Helm charts, environment configuration, and documentation.
+The repository contains Argo CD application definitions, Helm charts, environment configuration, and Kubernetes deployment resources.
 
 ```text
 gitops/
@@ -123,7 +124,12 @@ gitops/
 │       │   └── supplier-service-app.yaml
 │       │
 │       └── qa/
-│           └── environment application definitions
+│
+├── db-init/
+│
+├── envs/
+│   ├── dev/
+│   └── qa/
 │
 ├── helm-charts/
 │   ├── api-gateway/
@@ -136,77 +142,72 @@ gitops/
 │   ├── qc-service/
 │   └── supplier-service/
 │
-├── envs/
-│   ├── dev/
-│   │   ├── values-api-gateway.yaml
-│   │   ├── values-auth-service.yaml
-│   │   ├── values-drug-catalog-service.yaml
-│   │   ├── values-inventory-service.yaml
-│   │   ├── values-manufacturing-service.yaml
-│   │   ├── values-notification-service.yaml
-│   │   ├── values-pharma-ui.yaml
-│   │   ├── values-qc-service.yaml
-│   │   └── values-supplier-service.yaml
-│   │
-│   └── qa/
-│       └── environment-specific values
-│
 ├── images/
 │   └── gitops_architecture.png
+│
+├── k8s/
+│   └── raw-manifests/
+│       └── dev/
 │
 └── README.md
 ```
 
-_This is a representative overview. Keep the filenames and folders synchronized with the actual repository._
+_Note: This is a high-level overview. Check the actual repository for the complete contents of each directory._
+
+---
 
 ## 🚀 Application Deployments
 
-ZenPharma uses separate Kubernetes applications for its backend services and frontend.
+ZenPharma is composed of eight backend microservices and one frontend application.
 
-| Application             | Responsibility           |
-| ----------------------- | ------------------------ |
-| `api-gateway`           | Centralized API routing  |
-| `auth-service`          | Authentication           |
-| `drug-catalog-service`  | Medicine catalogue       |
-| `inventory-service`     | Inventory management     |
-| `manufacturing-service` | Manufacturing operations |
-| `notification-service`  | Notifications            |
-| `pharma-ui`             | Frontend application     |
-| `qc-service`            | Quality control          |
-| `supplier-service`      | Supplier management      |
+| Application             | Responsibility                   |
+| ----------------------- | -------------------------------- |
+| `api-gateway`           | Centralized API routing          |
+| `auth-service`          | Authentication and authorization |
+| `drug-catalog-service`  | Medicine catalogue management    |
+| `inventory-service`     | Inventory management             |
+| `manufacturing-service` | Manufacturing operations         |
+| `notification-service`  | Notification management          |
+| `pharma-ui`             | Frontend application             |
+| `qc-service`            | Quality control                  |
+| `supplier-service`      | Supplier management              |
 
 Each application has its own deployment configuration and can be managed through Argo CD.
 
+---
+
 ## ⛵ Helm Charts
 
-Helm provides reusable Kubernetes templates for the ZenPharma applications.
+Helm provides reusable Kubernetes templates for deploying ZenPharma applications.
 
-Each chart can define:
+Charts can define:
 
-- Deployment resources.
+- Kubernetes Deployments.
 - Kubernetes Services.
-- Container image and tag.
+- Container images and tags.
 - Replica configuration.
 - Resource requests and limits.
 - Environment variables.
 - Image pull secrets.
 - Ingress configuration.
-- Health probes.
+- Readiness and liveness probes.
 
-Environment-specific values are maintained separately from the reusable chart templates.
+Environment-specific values are maintained separately from reusable chart templates.
 
-Example:
+### Validate a Helm chart
 
 ```bash
 helm lint ./helm-charts/auth-service
 ```
 
-Render a chart using development values:
+### Render Kubernetes manifests
 
 ```bash
 helm template auth-service ./helm-charts/auth-service \
   -f ./envs/dev/values-auth-service.yaml
 ```
+
+---
 
 ## 🔄 GitOps Deployment Workflow
 
@@ -219,7 +220,7 @@ flowchart TD
     E["Build and publish container image"]
     F["Amazon ECR"]
     G["Update GitOps image reference"]
-    H["GitOps commit"]
+    H["Commit GitOps configuration"]
     I["Argo CD detects changes"]
     J["Helm renders Kubernetes manifests"]
     K["Amazon EKS"]
@@ -232,16 +233,20 @@ flowchart TD
 ### Deployment stages
 
 1. Developers push application changes to the backend or frontend repository.
-2. GitHub Actions runs the relevant CI/CD workflows.
-3. Application images are built and published to Amazon ECR when publishing is enabled.
-4. The intended image version is referenced in the GitOps configuration.
-5. The GitOps change is committed and pushed.
-6. Argo CD detects the updated desired state.
-7. Helm renders the Kubernetes resources.
-8. Argo CD synchronizes the resources with Amazon EKS.
-9. Application health and synchronization status can be inspected through Argo CD.
+2. GitHub Actions executes the relevant CI/CD workflows.
+3. Application images are built and tested.
+4. Security and quality checks are performed.
+5. Images are published to Amazon ECR when publishing is enabled.
+6. The intended image version is referenced in the GitOps configuration.
+7. GitOps configuration changes are committed and pushed.
+8. Argo CD detects the updated desired state.
+9. Helm renders the Kubernetes resources.
+10. Argo CD synchronizes the resources with Amazon EKS.
+11. Application health and synchronization status are monitored.
 
-**Important:** A successful GitHub Actions workflow does not automatically mean an application is healthy in Kubernetes. Argo CD sync status and Kubernetes workload health must also be checked.
+**Important:** A successful GitHub Actions workflow does not automatically mean an application is healthy in Kubernetes. Argo CD synchronization status and Kubernetes workload health must also be checked.
+
+---
 
 ## 🔁 Environment Management
 
@@ -261,15 +266,17 @@ Each environment can have its own:
 - Ingress settings.
 - Application configuration.
 
-This separation helps prevent development configuration from being accidentally used as QA configuration.
+This separation helps maintain consistency between environments and reduces configuration mistakes.
+
+---
 
 ## ⚙️ Argo CD
 
 Argo CD is the continuous delivery controller for the GitOps workflow.
 
-It monitors the configured Git repositories and compares the declared desired state with the actual Kubernetes resources.
+It monitors configured Git repositories and compares the declared desired state with the actual Kubernetes resources.
 
-Key capabilities:
+### Key capabilities
 
 - Automated or manual synchronization.
 - Application health monitoring.
@@ -278,7 +285,9 @@ Key capabilities:
 - Application resource visualization.
 - Environment-specific application management.
 
-Useful Argo CD CLI commands:
+### Useful Argo CD commands
+
+Check the installed version:
 
 ```bash
 argocd version
@@ -296,17 +305,13 @@ Inspect an application:
 argocd app get auth-service-dev
 ```
 
-Check synchronization and health:
-
-```bash
-argocd app get auth-service-dev
-```
-
-Synchronize an application when appropriate:
+Synchronize an application when deployment is intended:
 
 ```bash
 argocd app sync auth-service-dev
 ```
+
+---
 
 ## ☁️ AWS Infrastructure Integration
 
@@ -319,12 +324,14 @@ The GitOps deployment configuration integrates with AWS services.
 | AWS IAM                | Access control and permissions  |
 | AWS Secrets Manager    | Sensitive configuration storage |
 | Elastic Load Balancing | Application traffic routing     |
-| VPC                    | Network isolation               |
+| Amazon VPC             | Network isolation               |
 | Amazon RDS             | Relational database integration |
 
-Infrastructure provisioning is managed separately through the Terraform repository.
+Infrastructure provisioning is managed separately through Terraform.
 
 **Infrastructure repository:** [MuseDevOps-Labs/zen-infra](https://github.com/MuseDevOps-Labs/zen-infra)
+
+---
 
 ## 🔐 Security
 
@@ -335,28 +342,29 @@ Security is an important part of the deployment lifecycle.
 - Use IAM roles and least-privilege permissions.
 - Use GitHub OIDC for authorized AWS access.
 - Avoid committing passwords, tokens, or credentials.
-- Restrict access to production configuration.
+- Restrict access to sensitive environment configuration.
 - Use Kubernetes Secrets or an approved external secrets integration.
 - Use private container repositories where appropriate.
 - Review container image vulnerability reports.
 - Protect important Git branches through pull-request reviews.
+- Never store real production secrets in Git.
 
-Never store real production secrets in Git.
+---
 
 ## 💻 Getting Started
 
 ### Prerequisites
 
-Install:
+Install the following tools:
 
 - Git
 - AWS CLI
 - kubectl
 - Helm
 - Argo CD CLI
-- Access to the authorized AWS account and EKS cluster
+- Authorized AWS account and EKS cluster access
 
-### Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/MuseDevOps-Labs/gitops.git
@@ -364,7 +372,7 @@ git clone https://github.com/MuseDevOps-Labs/gitops.git
 cd gitops
 ```
 
-### Inspect the repository
+### 2. Inspect the repository
 
 ```bash
 ls -la
@@ -388,15 +396,15 @@ Inspect environment values:
 find envs -type f
 ```
 
-### Validate Helm charts
+### 3. Validate a Helm chart
 
 ```bash
 helm lint ./helm-charts/auth-service
 ```
 
-### Connect kubectl to EKS
+### 4. Connect kubectl to Amazon EKS
 
-Replace the region and cluster name with the values for your environment:
+Replace the cluster name with the actual name of your EKS cluster.
 
 ```bash
 aws eks update-kubeconfig \
@@ -410,85 +418,102 @@ Check cluster access:
 kubectl get nodes
 ```
 
-Check application namespaces:
+Check namespaces:
 
 ```bash
 kubectl get namespaces
 ```
 
+---
+
 ## 🔍 Monitoring and Troubleshooting
 
-Useful commands for checking application deployment status:
+Useful commands for checking application deployment status.
 
-List Argo CD applications:
+### List Argo CD applications
 
 ```bash
 argocd app list
 ```
 
-Check Kubernetes workloads:
+### Check Kubernetes deployments
 
 ```bash
 kubectl get deployments -A
 ```
 
-Check pods:
+### Check pods
 
 ```bash
 kubectl get pods -A
 ```
 
-Check services:
+### Check services
 
 ```bash
 kubectl get services -A
 ```
 
-Inspect pod events:
+### Inspect pod events
 
 ```bash
 kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```
 
-Inspect a specific pod:
+### Describe a specific pod
 
 ```bash
 kubectl describe pod POD_NAME -n NAMESPACE
 ```
 
-These commands help investigate image-pull errors, failed deployments, configuration issues, and unhealthy workloads.
+These commands help investigate:
+
+- Image pull errors.
+- Failed deployments.
+- Configuration problems.
+- Unhealthy workloads.
+- Kubernetes scheduling issues.
+- Application startup failures.
+
+---
 
 ## 🌿 Git Workflow
 
 Deployment configuration is maintained in Git.
 
-Example workflow:
+### 1. Create a feature branch
 
 ```bash
 git checkout -b feat/update-dev-image
 ```
 
-Make the required configuration changes, then validate them:
+### 2. Make configuration changes
+
+Validate the changes:
 
 ```bash
 git diff --check
 git status
 ```
 
-Commit the changes:
+### 3. Commit changes
 
 ```bash
 git add .
 git commit -m "feat(gitops): update development image"
 ```
 
-Push the branch:
+### 4. Push the branch
 
 ```bash
 git push origin feat/update-dev-image
 ```
 
-Open a pull request and follow the repository's review and merge process.
+### 5. Open a pull request
+
+Review and merge the configuration changes according to the repository's branch protection and review process.
+
+---
 
 ## 🔗 ZenPharma Project Ecosystem
 
@@ -499,7 +524,9 @@ ZenPharma is divided into separate repositories with clearly defined responsibil
 | [Frontend](https://github.com/MuseDevOps-Labs/frontend)        | React frontend application                                                 |
 | [Backend](https://github.com/MuseDevOps-Labs/backend)          | Eight backend microservices                                                |
 | [Infrastructure](https://github.com/MuseDevOps-Labs/zen-infra) | Terraform and AWS infrastructure                                           |
-| [**GitOps**](https://github.com/MuseDevOps-Labs/gitops)        | Helm charts, Argo CD applications, and Kubernetes deployment configuration |
+| [GitOps](https://github.com/MuseDevOps-Labs/gitops)            | Helm charts, Argo CD applications, and Kubernetes deployment configuration |
+
+---
 
 ## 🎯 Project Objectives
 
