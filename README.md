@@ -4,7 +4,7 @@
 
 <div align="center">
 
-![ZenPharma Backend Architecture](./images/backend_architecture.png)
+![ZenPharma GitOps Architecture](./images/gitops_architecture.png)
 
 </div>
 
