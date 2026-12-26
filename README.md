@@ -5,12 +5,19 @@
 <div align="center">
 
 <img src="./images/gitops_architecture.png"
-       alt="ZenPharma GitOps Architecture"
-       width="900">
+     alt="ZenPharma GitOps Architecture"
+     width="900">
+
+<p>
+<img src="https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white" alt="Argo CD">
+<img src="https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes">
+<img src="https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white" alt="Helm">
+<img src="https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white" alt="AWS">
+<img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+<img src="https://img.shields.io/badge/Registry-Amazon%20ECR-orange" alt="Amazon ECR">
+</p>
 
 </div>
-
-&#x20; \<p> \<img src="[https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white](https://img.shields.io/badge/GitOps-Argo%20CD-EF7B4D?logo=argo&logoColor=white)" alt="Argo CD"> \<img src="[https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white](https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white)" alt="Kubernetes"> \<img src="[https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white](https://img.shields.io/badge/Helm-Charts-0F1689?logo=helm&logoColor=white)" alt="Helm"> \<img src="[https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white](https://img.shields.io/badge/Cloud-AWS-FF9900?logo=amazonaws&logoColor=white)" alt="AWS"> \<img src="[https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)" alt="GitHub Actions"> \<img src="[https://img.shields.io/badge/Registry-Amazon%20ECR-orange](https://img.shields.io/badge/Registry-Amazon%20ECR-orange)" alt="Amazon ECR"> \</p>
 
 ---
 
