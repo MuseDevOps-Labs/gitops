@@ -554,7 +554,7 @@ This repository demonstrates practical experience with:
 
 ---
 
-\<div align="center">
+<div align="center">
 
 ### ZenPharma
 
@@ -562,4 +562,4 @@ This repository demonstrates practical experience with:
 
 GitOps · Argo CD · Helm · Kubernetes · Amazon EKS · AWS · Terraform
 
-\</div>
+</div>
